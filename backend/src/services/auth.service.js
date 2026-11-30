@@ -87,6 +87,13 @@ class AuthService {
             throw new AppError(401, "Correo o contraseña incorrectos.");
         }
 
+        /* Se registra el acceso solo cuando la contraseña ya fue validada.
+           user trae el hash por el .select("+password"), pero save() no lo
+           vuelve a cifrar: no hay hook pre("save") y ese campo no cambió,
+           así que Mongoose solo escribe lastLoginAt (y updatedAt). */
+        user.lastLoginAt = new Date();
+        await user.save();
+
         return {
             user,
             token: this.signToken(user)
