@@ -46,6 +46,23 @@ export default function RegisterPage() {
 
     const passwordsMatch = form.confirm === "" || form.password === form.confirm;
 
+    /* Indicador de fuerza de la contraseña: cuenta cuántas condiciones
+       cumple. Es solo una guía para el usuario; la regla que de verdad
+       se exige (mínimo 8 caracteres) la valida el backend. */
+    const fuerza = [
+        form.password.length >= 8,
+        form.password.length >= 12,
+        /[A-Z]/.test(form.password),
+        /[0-9]/.test(form.password)
+    ].filter(Boolean).length;
+
+    const nivelFuerza =
+        fuerza <= 1
+            ? { texto: "Débil", color: "var(--error)" }
+            : fuerza <= 3
+                ? { texto: "Aceptable", color: "var(--warning)" }
+                : { texto: "Buena", color: "var(--success)" };
+
     async function handleSubmit(event) {
         event.preventDefault();
         setError(null);
@@ -141,6 +158,15 @@ export default function RegisterPage() {
                         </div>
 
                         <small className="form-help">Mínimo 8 caracteres.</small>
+
+                        {form.password !== "" && (
+                            <small className="form-help" aria-live="polite">
+                                Fuerza:{" "}
+                                <strong style={{ color: nivelFuerza.color }}>
+                                    {nivelFuerza.texto}
+                                </strong>
+                            </small>
+                        )}
                     </div>
 
                     <div className="form-group">

@@ -35,6 +35,11 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ROLES,
             default: "visitante"
+        },
+        // Fecha del último inicio de sesión correcto. null = nunca ha entrado.
+        lastLoginAt: {
+            type: Date,
+            default: null
         }
     },
     {
