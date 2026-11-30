@@ -70,6 +70,9 @@ export default function CatalogPage() {
     const [reviews, setReviews] = useState([]);
     const [sites, setSites] = useState([]);
 
+    // Filtro de reseñas por sitio: "all" o el id de un sitio
+    const [reviewSite, setReviewSite] = useState("all");
+
     const [categoryForm, setCategoryForm] = useState(EMPTY_CATEGORY);
     const [eventForm, setEventForm] = useState(EMPTY_EVENT);
     const [reviewForm, setReviewForm] = useState(EMPTY_REVIEW);
@@ -81,16 +84,14 @@ export default function CatalogPage() {
 
     const loadAll = useCallback(async () => {
         try {
-            const [c, e, r, s] = await Promise.all([
+            const [c, e, s] = await Promise.all([
                 api.getCategories(),
                 api.getEvents(),
-                api.getReviews(),
                 api.getSites()
             ]);
 
             setCategories(c.data);
             setEvents(e.data);
-            setReviews(r.data);
             setSites(s.data);
             setError(null);
         } catch (apiError) {
@@ -98,7 +99,24 @@ export default function CatalogPage() {
         }
     }, []);
 
+    /* Las reseñas se piden aparte porque dependen del filtro por sitio, y
+       ese filtro SI va al backend: GET /api/reviews?site=<id>. Con "all"
+       toQuery no manda el parametro y llegan todas.
+       Al depender de reviewSite, useCallback crea una función nueva cada
+       vez que cambia el select, y el useEffect de abajo vuelve a pedir. */
+    const loadReviews = useCallback(async () => {
+        try {
+            const r = await api.getReviews({ site: reviewSite });
+
+            setReviews(r.data);
+        } catch (apiError) {
+            setError(apiError);
+        }
+    }, [reviewSite]);
+
     useEffect(() => { loadAll(); }, [loadAll]);
+
+    useEffect(() => { loadReviews(); }, [loadReviews]);
 
     // Al cambiar de pestana el texto del buscador deja de tener sentido
     useEffect(() => { setSearch(""); }, [tab]);
@@ -115,7 +133,8 @@ export default function CatalogPage() {
 
             setToast({ message: successMessage });
             resetForm?.();
-            await loadAll();
+            // Las reseñas se recargan con el filtro vigente, para no perderlo
+            await Promise.all([loadAll(), loadReviews()]);
         } catch (apiError) {
             setError(apiError);
         } finally {
@@ -755,7 +774,24 @@ export default function CatalogPage() {
                     <section className="card">
                         <div className="card-title-row">
                             <h2 className="card-title">Reseñas publicadas</h2>
-                            {searchBox("Buscar reseña...")}
+
+                            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                                {/* Este filtro va al backend; el buscador de al lado
+                                    filtra en el navegador lo que ya llego */}
+                                <select
+                                    value={reviewSite}
+                                    onChange={(e) => setReviewSite(e.target.value)}
+                                    aria-label="Filtrar reseñas por sitio"
+                                    style={{ maxWidth: 240 }}
+                                >
+                                    <option value="all">Todos los sitios</option>
+                                    {sites.map((site) => (
+                                        <option key={site.id} value={site.id}>{site.name}</option>
+                                    ))}
+                                </select>
+
+                                {searchBox("Buscar reseña...")}
+                            </div>
                         </div>
 
                         <div className="table-scroll">
@@ -771,6 +807,15 @@ export default function CatalogPage() {
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    {visibleReviews.length === 0 && (
+                                        <tr>
+                                            <td colSpan={6} className="muted" style={{ textAlign: "center" }}>
+                                                {reviewSite !== "all" && !text
+                                                    ? "Este sitio todavía no tiene reseñas."
+                                                    : "No hay reseñas que coincidan."}
+                                            </td>
+                                        </tr>
+                                    )}
                                     {visibleReviews.map((review) => (
                                         <tr key={review.id}>
                                             <td className="cell-strong">{review.site?.name || "—"}</td>
