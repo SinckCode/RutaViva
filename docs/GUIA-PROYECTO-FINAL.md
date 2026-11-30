@@ -2410,7 +2410,7 @@ openssl rand -hex 32
 
 | # | Entregable | Dónde está |
 |---|---|---|
-| 1 | Liga de la aplicación publicada | `https://rutaviva.angelonesto.com` |
+| 1 | Liga de la aplicación publicada | https://rutaviva.angelonesto.com |
 | 2 | Usuario de prueba | `profesor@rutaviva.mx` / `RutaViva2026` |
-| 3 | Repositorio público con `README.md` y `.env.example` | `RutaViva/README.md`, `backend/.env.example`, `frontend/.env.example` |
+| 3 | Repositorio público con `README.md` y `.env.example` | https://github.com/SinckCode/RutaViva |
 | 4 | Reporte del desarrollo en PDF | Este documento, exportado a PDF |

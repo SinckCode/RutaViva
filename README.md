@@ -13,6 +13,15 @@ turísticas, programar eventos y publicar reseñas.
 | **Base de datos** | MongoDB 7 + Mongoose, con índices `2dsphere` |
 | **Seguridad** | Contraseñas con bcrypt · Sesiones con JWT |
 
+## En línea
+
+| | |
+|---|---|
+| **Aplicación** | https://rutaviva.angelonesto.com |
+| **API** | https://api-rutaviva.angelonesto.com |
+| **Estado de la API** | https://api-rutaviva.angelonesto.com/api/health |
+| **Repositorio** | https://github.com/SinckCode/RutaViva |
+
 ## Usuario de prueba
 
 ```
