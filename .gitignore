@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Compilados
+dist/
+build/
+
+# Variables de entorno: NUNCA se versionan.
+# Lo que se publica son los .env.example, sin valores reales.
+.env
+.env.local
+.env.*.local
+
+# Credenciales y tokens
+*.pem
+*.key
+tokens*.md
+
+# Registros y temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
