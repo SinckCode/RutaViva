@@ -164,7 +164,46 @@ function validateSiteQuery(req, res, next) {
     next();
 }
 
+/* Valida GET /api/sites/radius?lat=&lon=&radiusInMeters=
+   Los tres son obligatorios. El radio se limita a 50 km: la app es de una
+   ciudad, y un radio enorme solo serviria para traer la coleccion entera. */
+const MAX_RADIUS_IN_METERS = 50000;
+
+function validateRadiusQuery(req, res, next) {
+    const { lat, lon, radiusInMeters } = req.query;
+    const errors = [];
+
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+    const radius = Number(radiusInMeters);
+
+    if (lat === undefined || lat === "" || !Number.isFinite(latitude)) {
+        errors.push("El parametro lat es obligatorio y debe ser numerico.");
+    } else if (latitude < -90 || latitude > 90) {
+        errors.push("La latitud debe estar entre -90 y 90.");
+    }
+
+    if (lon === undefined || lon === "" || !Number.isFinite(longitude)) {
+        errors.push("El parametro lon es obligatorio y debe ser numerico.");
+    } else if (longitude < -180 || longitude > 180) {
+        errors.push("La longitud debe estar entre -180 y 180.");
+    }
+
+    if (radiusInMeters === undefined || radiusInMeters === "" || !Number.isFinite(radius)) {
+        errors.push("El parametro radiusInMeters es obligatorio y debe ser numerico.");
+    } else if (radius <= 0 || radius > MAX_RADIUS_IN_METERS) {
+        errors.push(`El radio debe ser mayor que 0 y no superar ${MAX_RADIUS_IN_METERS} metros.`);
+    }
+
+    if (errors.length > 0) {
+        return next(new AppError(400, "Los parametros de busqueda por cercania no son validos.", errors));
+    }
+
+    next();
+}
+
 module.exports = {
     validateSitePayload,
-    validateSiteQuery
+    validateSiteQuery,
+    validateRadiusQuery
 };

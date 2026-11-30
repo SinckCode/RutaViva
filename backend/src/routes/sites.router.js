@@ -6,7 +6,8 @@ const sitesService = require("../services/sites.service");
 
 const {
     validateSitePayload,
-    validateSiteQuery
+    validateSiteQuery,
+    validateRadiusQuery
 } = require("../middlewares/site.validator");
 
 const router = express.Router();
@@ -45,6 +46,24 @@ router.get("/geojson", validateSiteQuery, async (req, res, next) => {
         const geoJSON = await sitesService.getGeoJSON(req.query);
 
         res.status(200).json(geoJSON);
+    } catch (error) {
+        next(error);
+    }
+});
+
+// GET /api/sites/radius?lat=&lon=&radiusInMeters=
+//                             -> sitios cercanos, del mas cercano al mas lejano.
+//                                También va antes de "/:id": si no, Express
+//                                tomaria "radius" como un id y responderia 404.
+router.get("/radius", validateRadiusQuery, async (req, res, next) => {
+    try {
+        const { lat, lon, radiusInMeters } = req.query;
+        const sites = await sitesService.getByRadius(lat, lon, radiusInMeters);
+
+        res.status(200).json({
+            count: sites.length,
+            data: sites
+        });
     } catch (error) {
         next(error);
     }
