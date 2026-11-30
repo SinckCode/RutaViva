@@ -36,6 +36,8 @@ export default function MapCanvas({
     categories,
     selectedCoordinates,
     focusSiteId,
+    focusZoneId,
+    focusZoneSignal,
     fitAllSignal,
     onPickCoordinates,
     onEditSite,
@@ -66,6 +68,14 @@ export default function MapCanvas({
        cada render. Los listeners leen handlers.current.algo, que siempre
        apunta a la versión mas reciente. */
     const handlers = useRef({});
+
+    /* Las zonas mas recientes, para el efecto que encuadra una zona. Ese
+       efecto NO depende de zones: si dependiera, cada vez que se guarda o
+       se borra otra zona (y se recarga la lista) el mapa volveria a volar
+       a la zona enfocada sin que nadie lo pidiera. */
+    const zonesRef = useRef(zones);
+
+    zonesRef.current = zones;
 
     handlers.current = {
         onPickCoordinates,
@@ -373,6 +383,37 @@ export default function MapCanvas({
 
         map.flyTo([latitude, longitude], 17, { duration: 1.2 });
     }, [focusSiteId, sites]);
+
+    /* ─── Efecto 6b: encuadrar una zona pulsada en la lista lateral ────
+       Igual que el de arriba, pero con un polígono: se calcula el
+       rectángulo que contiene todos sus vértices y se vuela a el.
+
+       Aquí SÍ hay que voltear las coordenadas a mano. MongoDB guarda
+       [lng, lat] y L.latLngBounds espera [lat, lng]; en el efecto 3 no hizo
+       falta porque L.geoJSON hace el volteo solo, pero latLngBounds no sabe
+       nada de GeoJSON.
+
+       coordinates[0] es el anillo exterior: un Polygon de GeoJSON es una
+       lista de anillos, y cada anillo una lista de puntos [lng, lat].
+
+       focusZoneSignal es un contador por la misma razón que fitAllSignal:
+       pulsar dos veces la misma zona (después de mover el mapa) debe volver
+       a encuadrarla, y el id solo no cambiaria. */
+    useEffect(() => {
+        const map = mapRef.current;
+
+        if (!map || !focusZoneId) return;
+
+        const zone = zonesRef.current.find((item) => item.id === focusZoneId);
+
+        if (!zone) return;
+
+        const bounds = L.latLngBounds(
+            zone.area.coordinates[0].map(([lng, lat]) => [lat, lng])
+        );
+
+        map.flyToBounds(bounds, { padding: [40, 40], duration: 1 });
+    }, [focusZoneId, focusZoneSignal]);
 
     /* ─── Efecto 7: encuadrar todos los sitios visibles ────────────────
        fitAllSignal es un contador que MapPage incrementa al pulsar

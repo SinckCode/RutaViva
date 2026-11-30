@@ -57,6 +57,9 @@ export default function MapPage() {
     const [focusSiteId, setFocusSiteId] = useState(null);
     const [fitAllSignal, setFitAllSignal] = useState(0);
 
+    // Zona a encuadrar en el mapa. El contador permite repetir la misma zona
+    const [focusZone, setFocusZone] = useState({ id: null, signal: 0 });
+
     const [formError, setFormError] = useState(null);
     const [pageError, setPageError] = useState(null);
     const [toast, setToast] = useState(null);
@@ -311,13 +314,23 @@ export default function MapPage() {
                                                 style={{ background: zone.color }}
                                             />
 
-                                            <span className="zone-list-info">
+                                            <button
+                                                type="button"
+                                                className="zone-list-info zone-list-focus"
+                                                title="Ver esta zona en el mapa"
+                                                onClick={() =>
+                                                    setFocusZone((previous) => ({
+                                                        id: zone.id,
+                                                        signal: previous.signal + 1
+                                                    }))
+                                                }
+                                            >
                                                 <strong>{zone.name}</strong>
                                                 <small>
                                                     {zone.area.coordinates[0].length - 1} vértices
                                                     {count !== null && ` · ${count} sitios`}
                                                 </small>
-                                            </span>
+                                            </button>
 
                                             <button
                                                 type="button"
@@ -368,6 +381,8 @@ export default function MapPage() {
                                 : null
                         }
                         focusSiteId={focusSiteId}
+                        focusZoneId={focusZone.id}
+                        focusZoneSignal={focusZone.signal}
                         fitAllSignal={fitAllSignal}
                         onPickCoordinates={handlePickCoordinates}
                         onEditSite={handleEditSite}

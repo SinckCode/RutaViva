@@ -141,6 +141,45 @@ class SitesService {
         };
     }
 
+    /* Sitios ordenados por distancia a un punto. A diferencia de $geoWithin,
+       que responde "está dentro o no", $geoNear devuelve la distancia real en
+       metros y la escribe en cada documento.
+
+       $geoNear tiene que ser la PRIMERA etapa del pipeline y necesita el
+       indice 2dsphere de location (definido en site.model.js).
+
+       aggregate() devuelve objetos planos, no documentos de Mongoose: no
+       pasan por el toJSON del modelo ni traen la categoría resuelta. Por eso
+       se hace el populate a mano y se cambia _id por id, para que el
+       frontend reciba la misma forma que en GET /api/sites. */
+    async getByRadius(latitude, longitude, radiusInMeters) {
+        const results = await SiteModel.aggregate([
+            {
+                $geoNear: {
+                    // GeoJSON: [longitud, latitud]
+                    near: { type: "Point", coordinates: [Number(longitude), Number(latitude)] },
+                    distanceField: "distanceInMeters",
+                    maxDistance: Number(radiusInMeters),
+                    spherical: true
+                }
+            }
+        ]);
+
+        const populated = await SiteModel.populate(results, POPULATE);
+
+        return populated.map(({ _id, __v, category, createdBy, distanceInMeters, ...site }) => ({
+            id: _id.toString(),
+            ...site,
+            category: category
+                ? { id: category._id.toString(), name: category.name, color: category.color, icon: category.icon }
+                : null,
+            createdBy: createdBy
+                ? { id: createdBy._id.toString(), name: createdBy.name, email: createdBy.email }
+                : null,
+            distanceInMeters: Math.round(distanceInMeters)
+        }));
+    }
+
     /* La categoría se comprueba a mano porque Mongoose solo valida que el
        ObjectId tenga la forma correcta, no que exista de verdad. Sin esto
        se podrían crear sitios apuntando a una categoría inventada. */

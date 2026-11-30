@@ -1016,6 +1016,22 @@ input:focus, select:focus, textarea:focus {
 .zone-list-info strong { font-size: 14px; }
 .zone-list-info small { font-size: 11px; color: var(--on-surface-variant); }
 
+/* El nombre de la zona es un botón (encuadra la zona en el mapa), pero
+   debe verse como el texto de la lista, no como un botón del sistema */
+.zone-list-focus {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.zone-list-focus:hover strong { text-decoration: underline; }
+.zone-list-focus:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
 /* Popups de Leaflet: se les quita el estilo por defecto para que usen
    la tipografía y los botones de la aplicación */
 .leaflet-popup-content-wrapper {
