@@ -44,4 +44,9 @@ const reviewSchema = new mongoose.Schema(
     }
 );
 
+// Un usuario solo puede reseñar una vez cada sitio. El indice unico
+// compuesto lo impone en la base; si se intenta repetir, MongoDB lanza
+// el error 11000 y el errorHandler ya lo traduce a un 409.
+reviewSchema.index({ site: 1, user: 1 }, { unique: true });
+
 module.exports = mongoose.model("Review", reviewSchema);
