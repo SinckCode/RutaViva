@@ -38,6 +38,76 @@ function formatRelative(value) {
     return date.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
 }
 
+/* Esqueleto de carga: la misma retícula que la vista final (cabecera, cinco
+   tarjetas y dos gráficas) pero en gris. Así la página no salta cuando
+   llegan los datos y se ve desde el primer momento qué se está cargando,
+   en vez de un spinner que tapa la pantalla entera. */
+const SKELETON_TILES = 5;
+const SKELETON_BARS = [72, 55, 90, 40, 64, 30];
+
+function StatsSkeleton() {
+    return (
+        <div className="page" aria-busy="true">
+            <p className="sr-only" role="status">Cargando estadísticas...</p>
+
+            <header className="page-header" aria-hidden="true">
+                <div>
+                    <span className="eyebrow">Panel de control cultural</span>
+                    <h1>Estadísticas</h1>
+                    <p className="muted">Resumen de lo que hay registrado en la base de datos.</p>
+                </div>
+            </header>
+
+            <div className="stat-grid" aria-hidden="true">
+                {Array.from({ length: SKELETON_TILES }, (_, index) => (
+                    <article key={index} className="stat-tile">
+                        <div className="stat-tile-top">
+                            <span className="skeleton skeleton-icon" />
+                        </div>
+                        <span className="skeleton skeleton-value" />
+                        <span className="skeleton skeleton-line" />
+                    </article>
+                ))}
+            </div>
+
+            <div className="stat-charts" aria-hidden="true">
+                <section className="card">
+                    <span className="skeleton skeleton-title" />
+                    <span className="skeleton skeleton-line skeleton-line-wide" />
+
+                    <ul className="bar-chart skeleton-body">
+                        {SKELETON_BARS.map((width, index) => (
+                            <li key={index}>
+                                <span className="skeleton skeleton-line" />
+                                <span className="bar-track">
+                                    <span className="skeleton skeleton-bar" style={{ width: `${width}%` }} />
+                                </span>
+                                <span className="skeleton skeleton-line" />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section className="card">
+                    <span className="skeleton skeleton-title" />
+                    <span className="skeleton skeleton-line skeleton-line-wide" />
+
+                    <div className="donut-wrapper skeleton-body">
+                        <span className="donut skeleton">
+                            <span className="donut-hole" />
+                        </span>
+
+                        <ul className="donut-legend">
+                            <li><span className="skeleton skeleton-line skeleton-line-wide" /></li>
+                            <li><span className="skeleton skeleton-line skeleton-line-wide" /></li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
+}
+
 export default function StatsPage() {
     const [stats, setStats] = useState(null);
     const [reviews, setReviews] = useState([]);
@@ -71,12 +141,7 @@ export default function StatsPage() {
     }
 
     if (!stats) {
-        return (
-            <div className="screen-centered">
-                <div className="spinner" />
-                <p className="muted">Cargando estadísticas...</p>
-            </div>
-        );
+        return <StatsSkeleton />;
     }
 
     const { totals, byCategory, byCost } = stats;

@@ -1258,6 +1258,55 @@ input:focus, select:focus, textarea:focus {
 .review-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
 .review-meta small { font-size: 11px; color: var(--on-surface-variant); }
 
+/* ─── Esqueleto de carga ──────────────────────────────────────────── */
+
+/* Bloques grises con un brillo que los recorre. Toman el tamaño del hueco
+   que ocuparan los datos, para que la vista no salte al terminar la carga. */
+.skeleton {
+    display: block;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+        90deg,
+        var(--surface-variant) 0%,
+        var(--surface-container) 50%,
+        var(--surface-variant) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-icon { width: 36px; height: 36px; border-radius: var(--radius-lg); }
+.skeleton-value { width: 56px; height: 34px; margin: 3px 0 6px; }
+.skeleton-line { width: 70%; height: 11px; }
+.skeleton-line-wide { width: 100%; max-width: 220px; }
+.skeleton-title { width: 180px; height: 20px; margin-bottom: 8px; }
+.skeleton-bar { height: 100%; }
+.skeleton-body { margin-top: 20px; }
+
+.donut.skeleton { border-radius: 50%; }
+
+@keyframes skeleton-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; }
+}
+
+/* Texto solo para lectores de pantalla */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* ─── Diálogos ────────────────────────────────────────────────────── */
 
 .modal-backdrop {
