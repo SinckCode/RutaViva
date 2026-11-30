@@ -115,8 +115,32 @@ app.get("/", (req, res) => {
     });
 });
 
-/* Estado del servidor y de la conexión con MongoDB. */
-app.get("/api/health", (req, res) => {
+/* Cuantos documentos hay en cada colección registrada en Mongoose.
+   estimatedDocumentCount() lee los metadatos de la colección en vez de
+   recorrerla: es instantaneo, y para un chequeo de salud basta con saber si
+   hay 0 o hay datos. Si un conteo falla se informa null en lugar de tumbar
+   el endpoint, porque /api/health tiene que contestar siempre. */
+async function countCollections() {
+    const entries = await Promise.all(
+        Object.values(mongoose.models).map(async (model) => {
+            const name = model.collection.collectionName;
+
+            try {
+                return [name, await model.estimatedDocumentCount()];
+            } catch {
+                return [name, null];
+            }
+        })
+    );
+
+    return Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/* Estado del servidor y de la conexión con MongoDB.
+   Con la conexión viva añade el conteo por colección: así una revisión a
+   distancia confirma que los datos están cargados y no solo que la base
+   responde. Una base vacía contestaria OK, pero con todos los conteos en 0. */
+app.get("/api/health", async (req, res) => {
     const readyStates = {
         0: "desconectado",
         1: "conectado",
@@ -126,12 +150,20 @@ app.get("/api/health", (req, res) => {
 
     const connected = mongoose.connection.readyState === 1;
 
+    const database = {
+        name: mongoose.connection.name || null,
+        state: readyStates[mongoose.connection.readyState] || "desconocido"
+    };
+
+    // El conteo solo tiene sentido con la conexión viva; sin ella la
+    // consulta se quedaria esperando en el buffer de Mongoose.
+    if (connected) {
+        database.collections = await countCollections();
+    }
+
     res.status(connected ? 200 : 503).json({
         status: connected ? "OK" : "DEGRADADO",
-        database: {
-            name: mongoose.connection.name || null,
-            state: readyStates[mongoose.connection.readyState] || "desconocido"
-        },
+        database,
         timestamp: new Date().toISOString()
     });
 });
