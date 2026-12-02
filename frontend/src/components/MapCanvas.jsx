@@ -6,6 +6,34 @@ import "leaflet/dist/leaflet.css";
 import "@geoman-io/leaflet-geoman-free";
 import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
 
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+/* ─── Iconos del marcador por omisión ────────────────────────────────
+   Leaflet arma la ruta de su icono azul a mano, concatenando una URL
+   relativa al archivo leaflet.css. Eso funciona cuando la librería se
+   carga con una etiqueta <script>, pero no con un empaquetador: Vite
+   renombra las imágenes con un hash al compilar, así que la ruta que
+   Leaflet construye apunta a un archivo que ya no existe y el navegador
+   pinta el recuadro de imagen rota.
+
+   Se nota solo al registrar un sitio, porque ese es el único marcador
+   con icono: los sitios ya guardados usan L.circleMarker, que es
+   vectorial y no carga ninguna imagen.
+
+   El arreglo es importar las tres imágenes como módulos —así Vite las
+   incluye en el build y nos devuelve su URL final— y dárselas a Leaflet.
+   Hay que borrar primero _getIconUrl, que es justo el método que hace la
+   concatenación a mano y que ganaría sobre lo que configuremos aquí. */
+delete L.Icon.Default.prototype._getIconUrl;
+
+L.Icon.Default.mergeOptions({
+    iconRetinaUrl: markerIcon2x,
+    iconUrl: markerIcon,
+    shadowUrl: markerShadow
+});
+
 /* ─────────────────────────────────────────────────────────────────────────
    El mapa, dentro de React pero sin react-leaflet.
 
