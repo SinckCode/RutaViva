@@ -1937,10 +1937,28 @@ cp .env.example .env
 nano .env                  # VITE_API_URL=https://api-rutaviva.angelonesto.com
 
 npm run build              # produce dist/
+
+# Nginx NO sirve dist/ directamente: sirve /var/www/rutaviva.
+# Hay que copiar el resultado de la compilacion ahi.
+sudo rsync -a --delete dist/ /var/www/rutaviva/
 ```
 
 **`VITE_API_URL` se lee en tiempo de compilación, no de ejecución.** Queda incrustada en el
 bundle. Si se cambia, hay que volver a compilar: reiniciar nada no sirve de nada.
+
+> **El paso que se olvida.** `npm run build` escribe en `frontend/dist/`, pero la raíz de
+> Nginx es `/var/www/rutaviva`. Si se compila y no se copia, el sitio sigue sirviendo la
+> versión anterior y nada parece haber cambiado: no hay error en ningún log, simplemente
+> el `index.html` publicado sigue apuntando al bundle viejo. La manera rápida de
+> comprobarlo es comparar el nombre con hash del bundle:
+>
+> ```bash
+> grep -o 'assets/index-[^"]*\.js' /var/www/rutaviva/index.html
+> curl -s https://rutaviva.angelonesto.com/ | grep -o 'assets/index-[^"]*\.js'
+> ```
+>
+> El `--delete` del `rsync` borra el bundle anterior, que ya no referencia nadie.
+> Tampoco hace falta recargar Nginx: sirve archivos del disco, no los tiene en memoria.
 
 ### 10.4 Nginx
 
@@ -1951,7 +1969,7 @@ server {
     listen 80;
     server_name rutaviva.angelonesto.com;
 
-    root /home/onesto/rutaviva/frontend/dist;
+    root /var/www/rutaviva;
     index index.html;
 
     # Imprescindible para React Router: cualquier ruta que no sea un archivo
